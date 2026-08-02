@@ -1,0 +1,59 @@
+---
+x-genieacs-base: &genieacs-base
+  image: genieacs:1.2.16
+  restart: unless-stopped
+  build:
+    context: .
+    dockerfile: Dockerfile
+  env_file:
+    - .env
+  networks:
+    - genieacs
+  depends_on:
+    - mongo
+
+services:
+  mongo:
+    image: mongo:8.3
+    container_name: genieacs-mongo
+    env_file:
+      - .env
+    networks:
+      - genieacs
+    volumes:
+      - mongo:/data/db
+
+  cwmp:
+    <<: *genieacs-base
+    container_name: genieacs-cwmp
+    command: ["node", "node_modules/genieacs/bin/genieacs-cwmp"]
+    ports:
+      - "7547:7547"
+
+  ui:
+    <<: *genieacs-base
+    container_name: genieacs-ui
+    command: ["node", "node_modules/genieacs/bin/genieacs-ui"]
+    ports:
+      - "3000:3000"
+
+  nbi:
+    <<: *genieacs-base
+    container_name: genieacs-nbi
+    command: ["node", "node_modules/genieacs/bin/genieacs-nbi"]
+    ports:
+      - "7557:7557"
+
+  fs:
+    <<: *genieacs-base
+    container_name: genieacs-fs
+    command: ["node", "node_modules/genieacs/bin/genieacs-fs"]
+    ports:
+      - "7567:7567"
+
+networks:
+  genieacs:
+
+volumes:
+  mongo:
+
